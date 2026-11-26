@@ -20,7 +20,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -73,22 +72,14 @@ public class DefaultPluginStatusProvider implements PluginStatusProvider {
             return;
         }
 
-        if (Files.exists(getEnabledFilePath())) {
+        if (enabledPlugins.size() > 1) {
+            // the plugin is on the list of enabled plugins, which still names other plugins without it
             enabledPlugins.remove(pluginId);
-
-            try {
-                FileUtils.writeLines(enabledPlugins, getEnabledFilePath());
-            } catch (IOException e) {
-                throw new PluginRuntimeException(e);
-            }
+            writeLines(enabledPlugins, getEnabledFilePath());
         } else {
+            // an empty list of enabled plugins enables every plugin
             disabledPlugins.add(pluginId);
-
-            try {
-                FileUtils.writeLines(disabledPlugins, getDisabledFilePath());
-            } catch (IOException e) {
-                throw new PluginRuntimeException(e);
-            }
+            writeLines(disabledPlugins, getDisabledFilePath());
         }
     }
 
@@ -99,22 +90,22 @@ public class DefaultPluginStatusProvider implements PluginStatusProvider {
             return;
         }
 
-        if (Files.exists(getEnabledFilePath())) {
+        if (disabledPlugins.remove(pluginId)) {
+            writeLines(disabledPlugins, getDisabledFilePath());
+        }
+
+        // an empty list of enabled plugins enables every plugin
+        if (!enabledPlugins.isEmpty() && !enabledPlugins.contains(pluginId)) {
             enabledPlugins.add(pluginId);
+            writeLines(enabledPlugins, getEnabledFilePath());
+        }
+    }
 
-            try {
-                FileUtils.writeLines(enabledPlugins, getEnabledFilePath());
-            } catch (IOException e) {
-                throw new PluginRuntimeException(e);
-            }
-        } else {
-            disabledPlugins.remove(pluginId);
-
-            try {
-                FileUtils.writeLines(disabledPlugins, getDisabledFilePath());
-            } catch (IOException e) {
-                throw new PluginRuntimeException(e);
-            }
+    private static void writeLines(List<String> lines, Path path) {
+        try {
+            FileUtils.writeLines(lines, path);
+        } catch (IOException e) {
+            throw new PluginRuntimeException(e);
         }
     }
 
