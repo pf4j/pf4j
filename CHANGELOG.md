@@ -6,6 +6,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 #### Fixed
 - [#713]: Pass `Locale.ROOT` to the case-insensitive file checks in `ExtensionFileFilter` and `FileUtils`, so that a plugin archive is still recognised when the default locale is Turkish or Azerbaijani
+- [#715]: Make `DefaultPluginStatusProvider.disablePlugin` and `enablePlugin` take effect when `enabled.txt` names only that plugin or no plugin, and when the plugin is listed in `disabled.txt` while `enabled.txt` exists
 
 #### Changed
 
@@ -600,6 +601,7 @@ The changes to the extensions index, [#697] and [#698], are made by the annotati
 [0.11.0]: https://github.com/decebals/pf4j/compare/release-0.10.0...release-0.11.0
 [0.10.0]: https://github.com/decebals/pf4j/compare/release-0.9.0...release-0.10.0
 
+[#715]: https://github.com/pf4j/pf4j/pull/715
 [#713]: https://github.com/pf4j/pf4j/pull/713
 [#704]: https://github.com/pf4j/pf4j/issues/704
 [#702]: https://github.com/pf4j/pf4j/issues/702
