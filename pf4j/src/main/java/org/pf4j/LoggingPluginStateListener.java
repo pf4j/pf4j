@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
  */
 public class LoggingPluginStateListener implements PluginStateListener {
 
-    private static final Logger log = LoggerFactory.getLogger(LoggingPluginStateListener.class);
+    private final Logger log = LoggerFactory.getLogger(LoggingPluginStateListener.class);
 
     @Override
     public void pluginStateChanged(PluginStateEvent event) {
