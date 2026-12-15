@@ -20,11 +20,13 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -58,15 +60,15 @@ class DirectedGraphTest {
     @Test
     void reverseTopologicalSort() {
         List<Character> result = graph.reverseTopologicalSort();
-        List<Character> expected = Arrays.asList('C', 'G', 'F', 'B', 'A', 'E', 'D');
-        assertEquals(expected, result);
+        // several orders are valid (A and D are both roots), so check the ordering constraints instead of one fixed list
+        assertTopologicalOrder(result, true);
     }
 
     @Test
     void topologicalSort() {
         List<Character> result = graph.topologicalSort();
-        List<Character> expected = Arrays.asList('D', 'E', 'A', 'B', 'F', 'G', 'C');
-        assertEquals(expected, result);
+        // several orders are valid (A and D are both roots), so check the ordering constraints instead of one fixed list
+        assertTopologicalOrder(result, false);
     }
 
     @Test
@@ -135,6 +137,19 @@ class DirectedGraphTest {
     @Test
     void containsVertex() {
         assertTrue(graph.containsVertex('A'));
+    }
+
+
+    private static void assertTopologicalOrder(List<Character> result, boolean reverse) {
+        assertNotNull(result);
+        assertEquals(7, result.size());
+        assertEquals(new HashSet<>(Arrays.asList('A', 'B', 'C', 'D', 'E', 'F', 'G')), new HashSet<>(result));
+        char[][] edges = { {'A', 'B'}, {'B', 'C'}, {'B', 'F'}, {'D', 'E'}, {'F', 'G'} };
+        for (char[] edge : edges) {
+            int from = result.indexOf(edge[0]);
+            int to = result.indexOf(edge[1]);
+            assertTrue(reverse ? to < from : from < to, "edge " + edge[0] + " -> " + edge[1] + " violated in " + result);
+        }
     }
 
 }
