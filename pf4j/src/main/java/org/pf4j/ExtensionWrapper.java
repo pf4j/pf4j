@@ -51,7 +51,7 @@ public class ExtensionWrapper<T> implements Comparable<ExtensionWrapper<T>> {
 
     @Override
     public int compareTo(ExtensionWrapper<T> o) {
-        return (getOrdinal() - o.getOrdinal());
+        return Integer.compare(getOrdinal(), o.getOrdinal());
     }
 
 }
