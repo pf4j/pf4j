@@ -23,8 +23,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -157,6 +160,80 @@ public class DefaultPluginStatusProviderTest {
 
         statusProvider.disablePlugin("plugin-1");
         assertTrue(statusProvider.isPluginDisabled("plugin-1"));
+    }
+
+    @Test
+    public void testEnablePluginListedInBothFiles() throws Exception {
+        createEnabledFile();
+        createDisabledFile();
+
+        DefaultPluginStatusProvider statusProvider = new DefaultPluginStatusProvider(pluginsPath);
+        statusProvider.enablePlugin("plugin-2");
+
+        assertFalse(statusProvider.isPluginDisabled("plugin-1"));
+        assertFalse(statusProvider.isPluginDisabled("plugin-2"));
+        assertTrue(statusProvider.isPluginDisabled("plugin-3"));
+
+        assertEquals(Arrays.asList("plugin-1", "plugin-2"), Files.readAllLines(statusProvider.getEnabledFilePath()));
+        assertEquals(Collections.emptyList(), Files.readAllLines(statusProvider.getDisabledFilePath()));
+    }
+
+    @Test
+    public void testEnablePluginWithEmptyEnabledFile() throws Exception {
+        FileUtils.writeLines(Collections.emptyList(), DefaultPluginStatusProvider.getEnabledFilePath(pluginsPath));
+        createDisabledFile();
+
+        DefaultPluginStatusProvider statusProvider = new DefaultPluginStatusProvider(pluginsPath);
+        statusProvider.enablePlugin("plugin-2");
+
+        assertFalse(statusProvider.isPluginDisabled("plugin-1"));
+        assertFalse(statusProvider.isPluginDisabled("plugin-2"));
+
+        assertEquals(Collections.emptyList(), Files.readAllLines(statusProvider.getEnabledFilePath()));
+    }
+
+    @Test
+    public void testDisableTheOnlyEnabledPlugin() throws Exception {
+        FileUtils.writeLines(Collections.singletonList("plugin-1"), DefaultPluginStatusProvider.getEnabledFilePath(pluginsPath));
+
+        DefaultPluginStatusProvider statusProvider = new DefaultPluginStatusProvider(pluginsPath);
+        statusProvider.disablePlugin("plugin-1");
+
+        assertTrue(statusProvider.isPluginDisabled("plugin-1"));
+        assertTrue(statusProvider.isPluginDisabled("plugin-2"));
+
+        // read the files again, as after a restart
+        statusProvider = new DefaultPluginStatusProvider(pluginsPath);
+
+        assertTrue(statusProvider.isPluginDisabled("plugin-1"));
+        assertTrue(statusProvider.isPluginDisabled("plugin-2"));
+    }
+
+    @Test
+    public void testDisablePluginWithEmptyEnabledFile() throws Exception {
+        FileUtils.writeLines(Collections.emptyList(), DefaultPluginStatusProvider.getEnabledFilePath(pluginsPath));
+
+        DefaultPluginStatusProvider statusProvider = new DefaultPluginStatusProvider(pluginsPath);
+        statusProvider.disablePlugin("plugin-1");
+
+        assertTrue(statusProvider.isPluginDisabled("plugin-1"));
+        assertFalse(statusProvider.isPluginDisabled("plugin-2"));
+
+        assertEquals(Collections.singletonList("plugin-1"), Files.readAllLines(statusProvider.getDisabledFilePath()));
+    }
+
+    @Test
+    public void testEnablePluginAfterDisablingTheOnlyEnabledPlugin() throws Exception {
+        FileUtils.writeLines(Collections.singletonList("plugin-1"), DefaultPluginStatusProvider.getEnabledFilePath(pluginsPath));
+
+        DefaultPluginStatusProvider statusProvider = new DefaultPluginStatusProvider(pluginsPath);
+        statusProvider.disablePlugin("plugin-1");
+        statusProvider.enablePlugin("plugin-1");
+
+        assertFalse(statusProvider.isPluginDisabled("plugin-1"));
+        assertTrue(statusProvider.isPluginDisabled("plugin-2"));
+
+        assertEquals(Collections.singletonList("plugin-1"), Files.readAllLines(statusProvider.getEnabledFilePath()));
     }
 
     private void createDisabledFile() throws IOException {
