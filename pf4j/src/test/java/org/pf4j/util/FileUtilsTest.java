@@ -93,6 +93,21 @@ public class FileUtilsTest {
      * come back as it was.
      */
     @Test
+    public void deleteFolderThatContainsSymlinks() throws Exception {
+        Path target = Files.createDirectory(pluginsPath.resolve("target"));
+        Path targetFile = Files.createFile(target.resolve("file.txt"));
+
+        Path folder = Files.createDirectory(pluginsPath.resolve("my-plugin"));
+        Files.createSymbolicLink(folder.resolve("linked-file"), targetFile);
+        Files.createSymbolicLink(folder.resolve("linked-folder"), target);
+
+        FileUtils.delete(folder);
+
+        assertFalse(Files.exists(folder));
+        assertTrue(Files.exists(targetFile));
+    }
+
+    @Test
     public void getPathOfAnEntryOfAnArchiveInAnyDirectory() throws Exception {
         for (String directory : new String[]{ "plugins", "plug ins", "c#1", "100%", "a+b" }) {
             Path directoryPath = Files.createDirectories(pluginsPath.resolve(directory));
