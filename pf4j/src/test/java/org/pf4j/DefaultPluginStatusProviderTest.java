@@ -64,6 +64,30 @@ public class DefaultPluginStatusProviderTest {
     }
 
     @Test
+    public void testBlankLinesAreNotPluginIds() throws IOException {
+        Files.write(DefaultPluginStatusProvider.getEnabledFilePath(pluginsPath), Arrays.asList("# only these plugins", "", "   "));
+        Files.write(DefaultPluginStatusProvider.getDisabledFilePath(pluginsPath), Arrays.asList("", "plugin-2"));
+
+        PluginStatusProvider statusProvider = new DefaultPluginStatusProvider(pluginsPath);
+
+        assertFalse(statusProvider.isPluginDisabled("plugin-1"));
+        assertTrue(statusProvider.isPluginDisabled("plugin-2"));
+        assertFalse(statusProvider.isPluginDisabled(""));
+    }
+
+    @Test
+    public void testSpacesAroundPluginIdAreIgnored() throws IOException {
+        Files.write(DefaultPluginStatusProvider.getEnabledFilePath(pluginsPath), Arrays.asList(" plugin-1", "plugin-2 ", "  # plugin-3"));
+        Files.write(DefaultPluginStatusProvider.getDisabledFilePath(pluginsPath), Arrays.asList("plugin-2\t"));
+
+        PluginStatusProvider statusProvider = new DefaultPluginStatusProvider(pluginsPath);
+
+        assertFalse(statusProvider.isPluginDisabled("plugin-1"));
+        assertTrue(statusProvider.isPluginDisabled("plugin-2"));
+        assertTrue(statusProvider.isPluginDisabled("plugin-3"));
+    }
+
+    @Test
     public void testDisablePlugin() throws Exception {
         createEnabledFile();
         createDisabledFile();
