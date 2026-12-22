@@ -87,11 +87,6 @@ public class FileUtilsTest {
         file.deleteOnExit();
     }
 
-    /**
-     * The archive of a plugin is reached through its whole path, and the directories above it
-     * belong to whoever deploys the application. Every character a uri gives a meaning to has to
-     * come back as it was.
-     */
     @Test
     public void deleteFolderThatContainsSymlinks() throws Exception {
         Path target = Files.createDirectory(pluginsPath.resolve("target"));
@@ -107,6 +102,11 @@ public class FileUtilsTest {
         assertTrue(Files.exists(targetFile));
     }
 
+    /**
+     * The archive of a plugin is reached through its whole path, and the directories above it
+     * belong to whoever deploys the application. Every character a uri gives a meaning to has to
+     * come back as it was.
+     */
     @Test
     public void getPathOfAnEntryOfAnArchiveInAnyDirectory() throws Exception {
         for (String directory : new String[]{ "plugins", "plug ins", "c#1", "100%", "a+b" }) {
