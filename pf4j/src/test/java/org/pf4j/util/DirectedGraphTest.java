@@ -118,6 +118,33 @@ class DirectedGraphTest {
     void removeVertex() {
         graph.removeVertex('B');
         assertFalse(graph.containsVertex('B'));
+        assertTrue(graph.getNeighbors('A').isEmpty());
+
+        Map<Character, Integer> expected = new HashMap<>(6);
+        expected.put('A', 0);
+        expected.put('C', 0);
+        expected.put('D', 0);
+        expected.put('E', 1);
+        expected.put('F', 0);
+        expected.put('G', 1);
+        assertEquals(expected, graph.inDegree());
+
+        List<Character> result = graph.topologicalSort();
+        assertNotNull(result);
+        assertFalse(result.contains('B'));
+    }
+
+    @Test
+    void removeVertexWithParallelEdgesAndSelfLoop() {
+        graph.addEdge('A', 'B');
+        graph.addEdge('B', 'B');
+        graph.addEdge('D', 'B');
+
+        graph.removeVertex('B');
+
+        assertTrue(graph.isDag());
+        assertTrue(graph.getNeighbors('A').isEmpty());
+        assertEquals(Arrays.asList('E'), graph.getNeighbors('D'));
     }
 
     @Test

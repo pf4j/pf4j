@@ -54,8 +54,16 @@ public class DirectedGraph<V> {
         return neighbors.containsKey(vertex);
     }
 
+    /**
+     * Remove a vertex and all its incoming and outgoing edges.
+     */
     public void removeVertex(V vertex) {
-        neighbors.remove(vertex);
+        if (neighbors.remove(vertex) != null) {
+            List<V> removed = Collections.singletonList(vertex);
+            for (List<V> adjacent : neighbors.values()) {
+                adjacent.removeAll(removed);
+            }
+        }
     }
 
     /**
