@@ -84,6 +84,7 @@ public final class FileUtils {
 
     /**
      * Delete a file or recursively delete a folder, do not follow symlinks.
+     * A symlink is deleted, the file or folder that it points to is kept.
      *
      * @param path the file or folder to delete
      * @throws IOException if something goes wrong
@@ -93,9 +94,8 @@ public final class FileUtils {
 
            @Override
            public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) throws IOException {
-               if (!attrs.isSymbolicLink()) {
-                   Files.delete(path);
-               }
+               // for a symlink this deletes the link, not its target
+               Files.delete(path);
 
                return FileVisitResult.CONTINUE;
            }

@@ -8,6 +8,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - [#713]: Pass `Locale.ROOT` to the case-insensitive file checks in `ExtensionFileFilter` and `FileUtils`, so that a plugin archive is still recognised when the default locale is Turkish or Azerbaijani
 - [#714]: Compare extension ordinals with `Integer.compare` in `ExtensionWrapper.compareTo`, so that `PluginManager.getExtensions` keeps the ordinal order when two ordinals are far enough apart for their difference to overflow an `int`
 - [#715]: Make `DefaultPluginStatusProvider.disablePlugin` and `enablePlugin` take effect when `enabled.txt` names only that plugin or no plugin, and when the plugin is listed in `disabled.txt` while `enabled.txt` exists
+- [#718]: Delete the symlinks of a folder in `FileUtils.delete`, so that `PluginManager.deletePlugin` no longer fails for a plugin folder that contains a symlink
 - [#720]: Ignore blank lines and spaces around a plugin id in `enabled.txt` and `disabled.txt`, so that a blank line in `enabled.txt` no longer disables every plugin
 
 #### Changed
@@ -605,6 +606,7 @@ The changes to the extensions index, [#697] and [#698], are made by the annotati
 [0.10.0]: https://github.com/decebals/pf4j/compare/release-0.9.0...release-0.10.0
 
 [#720]: https://github.com/pf4j/pf4j/pull/720
+[#718]: https://github.com/pf4j/pf4j/pull/718
 [#715]: https://github.com/pf4j/pf4j/pull/715
 [#714]: https://github.com/pf4j/pf4j/issues/714
 [#713]: https://github.com/pf4j/pf4j/pull/713

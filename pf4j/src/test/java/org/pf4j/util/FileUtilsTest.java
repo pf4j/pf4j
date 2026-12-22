@@ -87,6 +87,21 @@ public class FileUtilsTest {
         file.deleteOnExit();
     }
 
+    @Test
+    public void deleteFolderThatContainsSymlinks() throws Exception {
+        Path target = Files.createDirectory(pluginsPath.resolve("target"));
+        Path targetFile = Files.createFile(target.resolve("file.txt"));
+
+        Path folder = Files.createDirectory(pluginsPath.resolve("my-plugin"));
+        Files.createSymbolicLink(folder.resolve("linked-file"), targetFile);
+        Files.createSymbolicLink(folder.resolve("linked-folder"), target);
+
+        FileUtils.delete(folder);
+
+        assertFalse(Files.exists(folder));
+        assertTrue(Files.exists(targetFile));
+    }
+
     /**
      * The archive of a plugin is reached through its whole path, and the directories above it
      * belong to whoever deploys the application. Every character a uri gives a meaning to has to
