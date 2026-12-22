@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -45,11 +46,11 @@ public class DefaultPluginStatusProvider implements PluginStatusProvider {
 
         try {
             // create a list with plugin identifiers that should be only accepted by this manager (whitelist from plugins/enabled.txt file)
-            enabledPlugins = FileUtils.readLines(getEnabledFilePath(), true);
+            enabledPlugins = readPluginIds(getEnabledFilePath());
             log.info("Enabled plugins: {}", enabledPlugins);
 
             // create a list with plugin identifiers that should not be accepted by this manager (blacklist from plugins/disabled.txt file)
-            disabledPlugins = FileUtils.readLines(getDisabledFilePath(), true);
+            disabledPlugins = readPluginIds(getDisabledFilePath());
             log.info("Disabled plugins: {}", disabledPlugins);
         } catch (IOException e) {
             log.error(e.getMessage(), e);
@@ -107,6 +108,22 @@ public class DefaultPluginStatusProvider implements PluginStatusProvider {
         } catch (IOException e) {
             throw new PluginRuntimeException(e);
         }
+    }
+
+    /**
+     * Reads the plugin identifiers of a file, one on each line. Spaces around an identifier, blank lines
+     * and comment lines are ignored: a blank line is not the identifier of a plugin.
+     */
+    private static List<String> readPluginIds(Path path) throws IOException {
+        List<String> pluginIds = new ArrayList<>();
+        for (String line : FileUtils.readLines(path, false)) {
+            String pluginId = line.trim();
+            if (!pluginId.isEmpty() && !pluginId.startsWith("#") && !pluginIds.contains(pluginId)) {
+                pluginIds.add(pluginId);
+            }
+        }
+
+        return pluginIds;
     }
 
     public Path getEnabledFilePath() {
