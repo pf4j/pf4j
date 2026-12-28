@@ -552,7 +552,7 @@ public abstract class AbstractPluginManager implements PluginManager {
     }
 
     /**
-     * Stop the specified plugin and it's dependents.
+     * Stop the specified plugin and its dependents.
      */
     @Override
     public PluginState stopPlugin(String pluginId) {
@@ -560,7 +560,7 @@ public abstract class AbstractPluginManager implements PluginManager {
     }
 
     /**
-     * Stop the specified plugin and it's dependents.
+     * Stop the specified plugin and its dependents.
      *
      * @param pluginId the pluginId of the plugin to stop
      * @param stopDependents if true, stop dependents

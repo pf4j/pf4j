@@ -98,8 +98,9 @@ public interface PluginManager {
     void stopPlugins();
 
     /**
-     * Stop the specified plugin and its dependencies.
+     * Stop the specified plugin and its dependents, dependents first.
      *
+     * @param pluginId the unique plugin identifier, specified in its metadata
      * @return the plugin state
      * @throws PluginRuntimeException if something goes wrong
      */

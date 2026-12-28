@@ -12,6 +12,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - [#719]: Remove all incoming edges when `DirectedGraph.removeVertex` removes a vertex
 - [#720]: Ignore blank lines and spaces around a plugin id in `enabled.txt` and `disabled.txt`, so that a blank line in `enabled.txt` no longer disables every plugin
 - [#721]: Stop and unload indirect dependents before the plugins they depend on in `AbstractPluginManager`
+- [#722]: Correct the javadoc of `PluginManager.stopPlugin`, which stops the dependents of the plugin, not its dependencies
 
 #### Changed
 
@@ -607,6 +608,7 @@ The changes to the extensions index, [#697] and [#698], are made by the annotati
 [0.11.0]: https://github.com/decebals/pf4j/compare/release-0.10.0...release-0.11.0
 [0.10.0]: https://github.com/decebals/pf4j/compare/release-0.9.0...release-0.10.0
 
+[#722]: https://github.com/pf4j/pf4j/issues/722
 [#721]: https://github.com/pf4j/pf4j/pull/721
 [#720]: https://github.com/pf4j/pf4j/pull/720
 [#719]: https://github.com/pf4j/pf4j/pull/719
