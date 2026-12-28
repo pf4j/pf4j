@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -307,11 +308,8 @@ public abstract class AbstractPluginManager implements PluginManager {
      */
     protected boolean unloadPlugin(String pluginId, boolean unloadDependents, boolean resolveDependencies) {
         if (unloadDependents) {
-            List<String> dependents = dependencyResolver.getDependents(pluginId);
-            while (!dependents.isEmpty()) {
-                String dependent = dependents.remove(0);
+            for (String dependent : getDependentsInStopOrder(pluginId)) {
                 unloadPlugin(dependent, false, false);
-                dependents.addAll(0, dependencyResolver.getDependents(dependent));
             }
         }
 
@@ -579,16 +577,30 @@ public abstract class AbstractPluginManager implements PluginManager {
         }
 
         if (stopDependents) {
-            List<String> dependents = dependencyResolver.getDependents(pluginId);
-            while (!dependents.isEmpty()) {
-                String dependent = dependents.remove(0);
+            for (String dependent : getDependentsInStopOrder(pluginId)) {
                 stopPlugin(dependent, false);
-                dependents.addAll(0, dependencyResolver.getDependents(dependent));
             }
         }
 
         PluginWrapper pluginWrapper = getPlugin(pluginId);
         return doStopPlugin(pluginWrapper);
+    }
+
+    private List<String> getDependentsInStopOrder(String pluginId) {
+        List<String> dependents = new ArrayList<>();
+        Set<String> visited = new HashSet<>();
+        visited.add(pluginId);
+        collectDependents(pluginId, visited, dependents);
+        return dependents;
+    }
+
+    private void collectDependents(String pluginId, Set<String> visited, List<String> dependents) {
+        for (String dependent : dependencyResolver.getDependents(pluginId)) {
+            if (visited.add(dependent)) {
+                collectDependents(dependent, visited, dependents);
+                dependents.add(dependent);
+            }
+        }
     }
 
     /**

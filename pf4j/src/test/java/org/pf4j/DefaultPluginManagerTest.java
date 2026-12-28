@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -372,6 +373,69 @@ class DefaultPluginManagerTest {
             .findFirst();
 
         assertTrue(unloadedEvent.isPresent());
+    }
+
+    @Test
+    void stopPluginStopsIndirectDependentsFirst() throws IOException {
+        startPluginChain();
+        List<String> stopped = recordPluginIds(PluginState.STOPPED);
+
+        pluginManager.stopPlugin("core");
+
+        assertEquals(Arrays.asList("client", "service", "core"), stopped);
+    }
+
+    @Test
+    void unloadPluginUnloadsIndirectDependentsFirst() throws IOException {
+        startPluginChain();
+        List<String> unloaded = recordPluginIds(PluginState.UNLOADED);
+
+        pluginManager.unloadPlugin("core");
+
+        assertEquals(Arrays.asList("client", "service", "core"), unloaded);
+    }
+
+    @Test
+    void unloadPluginUnloadsSharedDependentOnceBeforeBothDependencies() throws IOException {
+        createPlugin("core", null);
+        createPlugin("left", "core");
+        createPlugin("right", "core");
+        createPlugin("client", "left,right");
+        pluginManager.loadPlugins();
+        pluginManager.startPlugins();
+        List<String> unloaded = recordPluginIds(PluginState.UNLOADED);
+
+        pluginManager.unloadPlugin("core");
+
+        assertEquals(4, unloaded.size());
+        assertEquals("client", unloaded.get(0));
+        assertTrue(unloaded.subList(1, 3).containsAll(Arrays.asList("left", "right")));
+        assertEquals("core", unloaded.get(3));
+    }
+
+    private void startPluginChain() throws IOException {
+        createPlugin("core", null);
+        createPlugin("service", "core");
+        createPlugin("client", "service");
+        pluginManager.loadPlugins();
+        pluginManager.startPlugins();
+    }
+
+    private void createPlugin(String id, String dependencies) throws IOException {
+        new PluginZip.Builder(pluginsPath.resolve(id + ".zip"), id)
+            .pluginVersion("1.0.0")
+            .pluginDependencies(dependencies)
+            .build();
+    }
+
+    private List<String> recordPluginIds(PluginState state) {
+        List<String> ids = new ArrayList<>();
+        pluginManager.addPluginStateListener(event -> {
+            if (event.getPluginState() == state) {
+                ids.add(event.getPlugin().getPluginId());
+            }
+        });
+        return ids;
     }
 
     @Test
